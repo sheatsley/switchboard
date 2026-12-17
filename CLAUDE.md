@@ -1,11 +1,11 @@
 # Switchboard
 
-Switchboard is a game-agnostic AutoHotkey v2 script: hold toggles, spam toggles, remaps and macros, with a click-through keystroke overlay and beep feedback. See `README.md` for what it does and how it's used.
+Switchboard is a game-agnostic AutoHotkey v2 script: hold toggles, spam toggles, remaps and macros, with a click-through keystroke overlay and beep feedback. See `README.md` for what it does and how it's used. Open work is in this repo's issues on Gitea.
 
 ## Toolchain
 
 - AutoHotkey v2, Windows only. The whole program is one file, `switchboard.ahk`, with no external libraries.
-- Nothing in a cloud or Linux session can run it. AutoHotkey under Wine worked once and later crashed, so don't rely on it; review changes by reading them.
+- Claude's VM runs Linux and can't run it. AutoHotkey under Wine worked once in an earlier setup and later crashed, so don't rely on it; review changes by reading them.
 
 ## Layout
 
@@ -13,15 +13,27 @@ Switchboard is a game-agnostic AutoHotkey v2 script: hold toggles, spam toggles,
 - `games.txt`: executables Switchboard acts in, one per line. Ryan's file.
 - `profiles.ini`: saved mappings, one section per game executable. Ryan's file.
 - `README.md`: user-facing documentation. Keep it in step with behavior changes.
-- `ledger.md`: open TODOs, ideas and decisions for this repo.
+- `ledger.md`: only a copy of the open `waiting-on-ryan` issues, for Ryan's Reminders sync. It goes once Ryan says the sync reads issues.
 
 ## Testing
 
-There are no automated tests. Ryan tests on his Windows PC, sometimes over Sunshine/Moonlight streaming. Every PR states what to test in-game.
+There are no automated tests. Every PR states what to test in-game.
 
-## Branches
+## Ryan only
 
-The default branch is `main`. Branch from it and target it.
+The script runs only on Ryan's Windows gaming PC, which Claude's VM can't reach. These are his:
+
+- Updating the PC's clone after a merge. It pulls `main` from the public GitHub copy, so it never sees a `claude/*` branch: `git -C "$HOME\repos\games" pull --ff-only` in PowerShell (the folder becomes `switchboard` with `sheatsley/dotfiles` issue 13).
+- Testing before a merge: he has to bring the branch's `switchboard.ahk` from Gitea to the PC himself. Give him the link to the file.
+- Running `switchboard.ahk`, or **Reload Script** in its tray menu after an update, and reporting any AutoHotkey error.
+- Testing in-game, sometimes over Sunshine/Moonlight streaming: key and mouse behavior, beeps, and how the overlay looks.
+- Finding a game's executable with Window Spy, and editing `games.txt` and `profiles.ini`.
+
+No API token is needed for this repo.
+
+## Merging
+
+Ryan merges with `prmerge switchboard <N>`. The default branch is `main`.
 
 ## Locked decisions
 
@@ -31,5 +43,7 @@ The default branch is `main`. Branch from it and target it.
 - `UpdateLayeredWindow` blend settings are passed by pointer (`"UInt*", 0x01FF0000`).
 - Keep `KeyWait(..., "T1")` before listening for a key; Sunshine streaming breaks physical key state.
 - Command keys: `F2` hold, `F3` spam, `F4` remap, `F5` macro, `Delete` unbind, `Home` pause.
-- Flag anything in a change that raises account risk compared with the old `hots.ahk` (in history under `hots/`). Faster spam and macros are the risky parts in Blizzard games; plain toggles have never been flagged.
-- Ideas beyond the ask go to Ryan as suggestions (and into `ledger.md`); never build them unasked.
+- Flag anything in a change that raises account risk compared with the old `hots.ahk` (`git show 4df7e79^:hots/hots.ahk`). Faster spam and macros are the risky parts in Blizzard games; plain toggles have never been flagged.
+- Ideas beyond the ask go to Ryan as suggestions, as issues labeled `decide` and `waiting-on-ryan`; never build them unasked.
+- 2026-12-08: renamed from Understudy to Switchboard, with the tool at the repo root. The older analyses and per-game scripts (`cats`, `darkscrape`, `whitescrape`, `hots`, `diablo`) were removed and remain in history.
+- 2026-12-08: no coding or comment style is declared; code style is Claude's call.

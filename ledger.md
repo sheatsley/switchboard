@@ -1,34 +1,25 @@
 # Switchboard ledger
 
-Kept in sync with the project ledger.
-
-## Threads
-
-- Restructure repo as Switchboard: PR 1 squash-merged 2026-12-09; PR 2 (ledger update) merged. Done.
-- Update ledger for merged PRs: PR 3 merged 2026-12-09 (prmerge "Merged" status, workflow ownership), then a final ledger tidy. Done.
-- Add Waiting on Ryan ledger section: adopts the standard section from `claude/templates/waiting-on-ryan.md` in `sheatsley/dotfiles`.
+Open work is in the [issues](https://gitea.lan:3000/sheatsley/switchboard/issues). This file only copies the open `waiting-on-ryan` ones, for Ryan's Reminders sync.
 
 ## Waiting on Ryan
 
-None.
-
-## Open TODOs
-
-(none)
-
-## Ideas (none decided)
-
-- Reload `profiles.ini` automatically when it's hand-edited (the focused game's profile would need swapping while active).
-- Tint toggles that are currently on (right-click held, a key spamming).
-- A faint mouse outline behind mapped mouse buttons.
-- Draw the numpad on the overlay.
-- Put the overlay on the game's monitor instead of the primary one.
-- Periodically push the overlay back on top, if a game ever covers it.
-
-## Decisions
-
-- 2026-12-08: The project is renamed Understudy -> Switchboard (script `switchboard.ahk`, repo `switchboard`). Default branch is `main`. The tool is the repo root; the older analyses and per-game scripts (`cats`, `darkscrape`, `whitescrape`, `hots`, `diablo`) were removed and remain in history.
-- 2026-12-08: No coding or comment style is declared; code style is Claude's call.
-- 2026-12-09: `main` uses classic branch protection: signed commits required, rules enforced for admins, force pushes and deletions blocked. Pull requests are not required, because `prmerge` pushes the squashed commit itself. `prmerge` works on `main`. Until 2026-12-09 `prmerge` left PRs shown as "Closed"; it now pushes Ryan's signed squash commit to the PR branch and then to `main`, so GitHub shows PRs as "Merged" and threads archive themselves.
-- 2026-12-09: The "Claude workflow management" project owns workflow changes (global CLAUDE.md and settings, the cloud setup script, `prmerge`, hooks, attribution rules, templates). Nothing about them is changed from this project.
-- 2026-12-11: Anything only Ryan can do or decide goes under `## Waiting on Ryan` (format in `claude/templates/waiting-on-ryan.md` in `sheatsley/dotfiles`), which his Reminders sync reads. The heading stays with `None.` when nothing is waiting.
+### Decide
+- [ ] SB-1 Reload `profiles.ini` automatically when hand-edited?
+  Build it, or keep Reload Script in the tray. Recommend: only if you edit profiles by hand often.
+  https://gitea.lan:3000/sheatsley/switchboard/issues/1
+- [ ] SB-2 Tint toggles that are currently on?
+  Build it, or leave the overlay as it is. Recommend: build it; it's small and shows whether a toggle is still held.
+  https://gitea.lan:3000/sheatsley/switchboard/issues/2
+- [ ] SB-3 Draw a faint mouse outline behind mapped buttons?
+  Build it, or leave the buttons on their own. Recommend: only if they're hard to read in-game.
+  https://gitea.lan:3000/sheatsley/switchboard/issues/3
+- [ ] SB-4 Draw the numpad on the overlay?
+  Build it, or leave it undrawn. Recommend: only if you map numpad keys.
+  https://gitea.lan:3000/sheatsley/switchboard/issues/4
+- [ ] SB-5 Put the overlay on the game's monitor?
+  Build it, or keep the primary monitor. Recommend: only if you play on another monitor.
+  https://gitea.lan:3000/sheatsley/switchboard/issues/5
+- [ ] SB-6 Push the overlay back on top periodically?
+  Build it, or wait until a game covers it. Recommend: wait.
+  https://gitea.lan:3000/sheatsley/switchboard/issues/6
