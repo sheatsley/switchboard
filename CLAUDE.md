@@ -1,6 +1,6 @@
 # Switchboard
 
-Switchboard is a game-agnostic AutoHotkey v2 script: hold toggles, spam toggles, remaps and macros, with a click-through keystroke overlay and beep feedback. See `README.md` for what it does and how it's used. Open work is in this repo's issues on Gitea.
+Switchboard is a game-agnostic AutoHotkey v2 script: hold toggles, spam toggles, remaps and macros, with a click-through keystroke overlay and beep feedback. See `README.md` for what it does and how it's used. Open work lives in Gitea issues; items needing Ryan carry the `waiting-on-ryan` label (plus `decide` for questions).
 
 ## Toolchain
 
@@ -13,7 +13,6 @@ Switchboard is a game-agnostic AutoHotkey v2 script: hold toggles, spam toggles,
 - `games.txt`: executables Switchboard acts in, one per line. Ryan's file.
 - `profiles.ini`: saved mappings, one section per game executable. Ryan's file.
 - `README.md`: user-facing documentation. Keep it in step with behavior changes.
-- `ledger.md`: only a copy of the open `waiting-on-ryan` issues, for Ryan's Reminders sync. It goes once Ryan says the sync reads issues.
 
 ## Testing
 
@@ -47,3 +46,4 @@ Ryan merges with `prmerge switchboard <N>`. The default branch is `main`.
 - Ideas beyond the ask go to Ryan as suggestions, as issues labeled `decide` and `waiting-on-ryan`; never build them unasked.
 - 2026-12-08: renamed from Understudy to Switchboard, with the tool at the repo root. The older analyses and per-game scripts (`cats`, `darkscrape`, `whitescrape`, `hots`, `diablo`) were removed and remain in history.
 - 2026-12-08: no coding or comment style is declared; code style is Claude's call.
+- 2026-12-18: `ledger.md` retired, since Ryan's Reminders (Ledgerdemain 0.4.0) read the open `waiting-on-ryan` issues directly. Open work lives only in the issues; never recreate the ledger.
