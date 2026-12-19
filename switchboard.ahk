@@ -31,6 +31,7 @@ remapColor := 0xFFFF453A                                                        
 macroColor := 0xFF30D158                                                                      ; macro color (green)
 pausedColor := 0xFFFFFFFF                                                                     ; color of every key while paused (white)
 fillColor := 0x1EFFFFFF                                                                       ; key background (nearly transparent white)
+mouseColor := 0x40FFFFFF                                                                      ; faint mouse outline behind mapped mouse buttons
 profileFile := A_ScriptDir "\profiles.ini"                                                    ; where mappings are saved per game
 
 ; script configuration
@@ -193,7 +194,9 @@ BuildLayout() {
         ["XButton1", 15.5, 4.05, 0.5, 0.8, [0.12, 0.12, 0.12, 0.12]]]
     for button in buttons                                                                     ; place each mouse button
         spots[button[1]] := {x: button[2], y: button[3], w: button[4], h: button[5], radii: button[6]}
-    spots.width := 0, spots.height := 0                                                       ; overall layout size, in key units
+    spots.mouse := {x: 15.5, y: 1.25, w: 3, h: 4.25, radii: [0.6, 0.6, 1.2, 1.2]}             ; mouse body drawn behind the buttons
+    spots.width := spots.mouse.x + spots.mouse.w                                              ; overall layout size, in key units
+    spots.height := spots.mouse.y + spots.mouse.h
     for name, spot in spots {                                                                 ; find the layout's extent
         spots.width := Max(spots.width, spot.x + spot.w)                                      ; widest point
         spots.height := Max(spots.height, spot.y + spot.h)                                    ; lowest point
@@ -790,8 +793,26 @@ RemoveMapping(key) {
     return true
 }
 
+; draws a faint mouse outline behind the buttons, if any mouse button is mapped
+DrawMouse(graphics, unit, pad) {
+    for button in mouseButtons                                                                ; look for a mapped mouse button
+        if maps.Has(button) {
+            body := layout.mouse                                                              ; where the mouse sits, in key units
+            radii := []                                                                       ; corner radii, in pixels
+            for radius in body.radii
+                radii.Push(radius * unit)
+            path := RoundedRect(pad + body.x * unit, pad + body.y * unit, body.w * unit, body.h * unit, radii)  ; the mouse's shape
+            DllCall("gdiplus\GdipCreatePen1", "UInt", mouseColor, "Float", Max(1, unit * 0.03), "Int", 2, "Ptr*", &pen := 0)  ; faint pen
+            DllCall("gdiplus\GdipDrawPath", "Ptr", graphics, "Ptr", pen, "Ptr", path)         ; draw the outline
+            DllCall("gdiplus\GdipDeletePen", "Ptr", pen)                                      ; free the pen
+            DllCall("gdiplus\GdipDeletePath", "Ptr", path)                                    ; free the shape
+            return
+        }
+}
+
 ; draws every mapped key that has a spot in the layout
 RenderKeys(graphics, unit, pad) {
+    DrawMouse(graphics, unit, pad)                                                            ; mouse outline first, so the buttons sit on it
     for key, mapping in maps {                                                                ; draw each mapped key
         if !layout.Has(key)                                                                   ; keys without a spot (e.g. numpad) aren't drawn
             continue

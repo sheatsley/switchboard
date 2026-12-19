@@ -55,7 +55,7 @@ Press `F5`, play the sequence you want, then press `F5` again. Keys reach the ga
 
 ### Overlay
 
-The overlay sits in the bottom-left corner of the screen. It draws only mapped keys, each where it would be on a full keyboard, so gaps stand in for unmapped keys. The mouse sits just right of the main keys.
+The overlay sits in the bottom-left corner of the screen. It draws only mapped keys, each where it would be on a full keyboard, so gaps stand in for unmapped keys. The mouse sits just right of the main keys: when any mouse button is mapped, a faint mouse outline is drawn behind the buttons.
 
 | Color | Mapping |
 | --- | --- |
