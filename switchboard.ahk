@@ -70,6 +70,8 @@ activeExe := ""                                                                 
 maps := Map()                                                                                 ; mappings for the focused game, keyed by key name
 profiles := Map()                                                                             ; mappings for every game seen this session, keyed by executable
 profiles.CaseSense := "Off"                                                                   ; executable names are case-insensitive
+profilesVersion := FileVersion(profileFile)                                                   ; modified time and size of the profile file when last read
+profilesPending := profilesVersion                                                            ; a changed version seen once, reloaded if it holds a tick later
 paused := false                                                                               ; whether every mapping is paused
 capturing := false                                                                            ; whether we are waiting for a key to bind
 captureMode := ""                                                                             ; "spam" while waiting for a spam key (enables scrolling)
@@ -257,6 +259,7 @@ CaptureMouse(button, *) {
 CheckActive() {
     global activeExe, maps
     ReloadGames()                                                                             ; pick up edits to the games file
+    ReloadProfiles()                                                                          ; pick up hand edits to the profile file
     exe := ""                                                                                 ; executable of the focused window
     try exe := WinGetProcessName("A")                                                         ; may fail briefly while windows change
     if !IsGame(exe)                                                                           ; ignore windows that aren't configured games
@@ -381,6 +384,12 @@ EnableKey(key, mapping) {
         }
     }
     HotIf()                                                                                   ; reset the hotkey context
+}
+
+; returns a file's modified time and size, which change whenever it is saved ("" if the file is missing)
+FileVersion(file) {
+    try return FileGetTime(file, "M") "|" FileGetSize(file)                                   ; may fail while the file is missing
+    return ""
 }
 
 ; returns a cached GDI+ font for the label font at a pixel size
@@ -679,6 +688,14 @@ PressToggle(key, *) {
     SetHeld(key, true)                                                                        ; highlight the key until LiftKey (after sending, so input isn't delayed)
 }
 
+; returns a game's mappings as the lines SaveProfile would write, for comparing two profiles
+ProfileText(mappings) {
+    text := ""                                                                                ; one mapping per line
+    for key, mapping in mappings
+        text .= SerializeMapping(key, mapping) "`n"
+    return text
+}
+
 ; records one key or button press or release while recording a macro
 RecordEvent(key, direction) {
     if !recording or IsReserved(key)                                                          ; command keys aren't recorded
@@ -763,12 +780,47 @@ ReleaseAll() {
 ; rereads the games file if it changed (or appeared, or disappeared) since it was last read
 ReloadGames() {
     global games, gamesVersion
-    version := ""                                                                             ; modified time and size ("" if the file is missing)
-    try version := FileGetTime(gamesFile, "M") "|" FileGetSize(gamesFile)
+    version := FileVersion(gamesFile)                                                         ; modified time and size ("" if the file is missing)
     if version == gamesVersion                                                                ; unchanged since the last read
         return
     gamesVersion := version                                                                   ; remember this version
     games := LoadGames(gamesFile)                                                             ; reread the executables
+}
+
+; rereads the profile file after a hand edit, and swaps in the focused game's new mappings if they changed
+ReloadProfiles() {
+    global maps, profilesVersion, profilesPending
+    version := FileVersion(profileFile)                                                       ; modified time and size ("" if the file is missing)
+    if version == profilesVersion or capturing or recording                                   ; unchanged, or busy binding (retry next tick)
+        return
+    if version = "" or version != profilesPending {                                           ; missing (keep the mappings) or just changed (maybe mid-save)
+        profilesPending := version                                                            ; reload only once the file holds still for a tick
+        return
+    }
+    try FileOpen(profileFile, "r").Close()                                                    ; make sure the file can be read
+    catch                                                                                     ; locked by an editor that is still saving (retry next tick)
+        return
+    profilesVersion := version                                                                ; remember this version
+    stale := []                                                                               ; other games' cached mappings (reread when each is next focused)
+    for exe in profiles
+        if exe != activeExe
+            stale.Push(exe)
+    for exe in stale                                                                          ; forget them (the Map can't change while it's being read)
+        profiles.Delete(exe)
+    if activeExe = ""                                                                         ; no game is focused
+        return
+    loaded := LoadProfile(activeExe)                                                          ; the focused game's mappings, as saved now
+    if ProfileText(loaded) == ProfileText(maps)                                               ; its section didn't change, so leave its keys alone
+        return
+    for key, mapping in maps {                                                                ; release and disable the old mappings
+        Release(key, mapping)                                                                 ; let go of anything held down
+        DisableKey(key, mapping)                                                              ; turn off its hotkeys
+    }
+    maps := profiles[activeExe] := loaded                                                     ; use the new mappings
+    for key, mapping in maps                                                                  ; turn their hotkeys on
+        EnableKey(key, mapping)
+    Redraw()                                                                                  ; draw the new mappings
+    Beep("ready")                                                                             ; low-high beep to indicate the profile reloaded
 }
 
 ; unbinds every key for the focused game
@@ -843,6 +895,7 @@ RoundedRect(x, y, w, h, radii) {
 
 ; writes the focused game's mappings to its section of the profile file
 SaveProfile() {
+    global profilesVersion, profilesPending
     if activeExe = ""                                                                         ; no game to save for
         return
     lines := ""                                                                               ; the game's section, one mapping per line
@@ -851,6 +904,7 @@ SaveProfile() {
     try IniDelete(profileFile, activeExe)                                                     ; replace the whole section
     if lines != ""                                                                            ; an empty section is simply removed
         IniWrite(RTrim(lines, "`n"), profileFile, activeExe)
+    profilesVersion := profilesPending := FileVersion(profileFile)                            ; our own write isn't a hand edit
 }
 
 ; converts a mapping into a single line for the profile file (the reverse of ParseMapping)

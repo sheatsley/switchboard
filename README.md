@@ -45,7 +45,7 @@ Press `F5`, play the sequence you want, then press `F5` again. Keys reach the ga
 
 | Beep | Meaning |
 | --- | --- |
-| Low, high | A game's profile loaded (first time it's focused this session) |
+| Low, high | A game's profile loaded (first time it's focused this session), or reloaded after a hand edit to its section |
 | High, high | Waiting for a key, or a mapping was saved |
 | High, high, high | Recording a macro |
 | High, low | One key unbound |
@@ -79,7 +79,7 @@ map3=XButton1 remap LAlt
 map4=e macro + 0/d/LShift 0/d/e 80/u/e 100/u/LShift 1820/d/g 60/u/g 440/end
 ```
 
-Spam entries store milliseconds between presses. Macro entries store the trigger's modifiers (`-` for none), then each step as *delay*/*d or u*/*key*. To edit profiles by hand, choose **Edit Profiles** from the tray menu, then **Reload Script** to pick up your changes.
+Spam entries store milliseconds between presses. Macro entries store the trigger's modifiers (`-` for none), then each step as *delay*/*d or u*/*key*. To edit profiles by hand, choose **Edit Profiles** from the tray menu and save; Switchboard picks up the change within about half a second, even while the game is focused. If the focused game's section changed, its keys are released, the new mappings take over, and it beeps low-high; other games pick up their changes the next time they're focused. Lines that don't parse are skipped, and if the file goes missing the current mappings stay until it's back. Saving while Switchboard is waiting for a key or recording a macro is picked up once that finishes.
 
 ## Configuration
 
