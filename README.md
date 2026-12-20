@@ -65,7 +65,7 @@ The overlay sits in the bottom-left corner of the screen. It draws only mapped k
 | Green | Macro (`F5`) |
 | White | Everything, while paused |
 
-A mapped key brightens while you hold it down. Clicks pass through the overlay, and it never takes focus from the game. It appears over games running windowed or borderless windowed, but not exclusive fullscreen. Keys outside the drawn layout, such as the numpad, still work but aren't drawn.
+A mapped key brightens while you hold it down. A toggle that is on (a hold toggle holding its key, or a spam toggle running) is filled with its color until you turn it off, and a macro is filled while it plays. Pausing, unbinding or leaving the game stops them and clears the fill. Clicks pass through the overlay, and it never takes focus from the game. It appears over games running windowed or borderless windowed, but not exclusive fullscreen. Keys outside the drawn layout, such as the numpad, still work but aren't drawn.
 
 ## Profiles
 
@@ -88,7 +88,7 @@ Apart from the game list, everything is set at the top of `switchboard.ahk`:
 - **Keys:** `pauseKey`, `unbindKey`, `toggleKey`, `spamKey`, `remapKey`, `macroKey`
 - **Spam:** `spamRate` (default 250 ms), `spamLimits`, `spamStep`
 - **Timing:** `captureTimeout`
-- **Overlay:** `overlayEnabled`, `overlayScale`, `overlayMargin`, `overlaySlant` (0 for upright keys), `overlayFont`, `heldBrightness` (negative values darken instead), and colors
+- **Overlay:** `overlayEnabled`, `overlayScale`, `overlayMargin`, `overlaySlant` (0 for upright keys), `overlayFont`, `heldBrightness` (negative values darken instead), `activeAlpha` (how strongly a toggle that is on, or a macro that is playing, is filled), and colors
 
 Spam toggles and macros send more than one action per key press, which some games' terms of service forbid. Use them at your own risk.
 

@@ -31,6 +31,7 @@ remapColor := 0xFFFF453A                                                        
 macroColor := 0xFF30D158                                                                      ; macro color (green)
 pausedColor := 0xFFFFFFFF                                                                     ; color of every key while paused (white)
 fillColor := 0x1EFFFFFF                                                                       ; key background (nearly transparent white)
+activeAlpha := 0x60                                                                           ; opacity of the colored fill of a toggle that's on or a macro that's playing (0 to 0xFF)
 mouseColor := 0x40FFFFFF                                                                      ; faint mouse outline behind mapped mouse buttons
 profileFile := A_ScriptDir "\profiles.ini"                                                    ; where mappings are saved per game
 
@@ -655,6 +656,7 @@ PlayStep(mapping, token) {
             mapping.held.Delete(event.key)
     }
     mapping.playing := false                                                                  ; the macro finished
+    Redraw()                                                                                  ; show it as stopped (after sending, so input isn't delayed)
 }
 
 ; sends a remapped key's target when the key is pressed or released
@@ -870,10 +872,12 @@ RenderKeys(graphics, unit, pad) {
             continue
         outline := paused ? pausedColor : typeColors[mapping.type]                            ; white while paused
         fill := fillColor                                                                     ; nearly transparent background
-        if mapping.pressed {                                                                  ; highlight keys while they're held
-            outline := Brighten(outline)                                                      ; brighter outline and label
+        if mapping.down or mapping.on or mapping.playing                                      ; a hold toggle holding its key, a spam toggle running, or a macro playing
+            fill := (activeAlpha << 24) | (outline & 0xFFFFFF)                                ; filled with its own color until it stops
+        else if mapping.pressed                                                               ; a key that's held down
             fill := (Min((fill >> 24) * 2, 255) << 24) | (fill & 0xFFFFFF)                    ; slightly stronger background
-        }
+        if mapping.pressed                                                                    ; highlight keys while they're held
+            outline := Brighten(outline)                                                      ; brighter outline and label
         DrawKey(graphics, key, outline, fill, unit, pad)                                      ; draw the key
     }
 }
@@ -951,6 +955,7 @@ StartRecording() {
     global recording, recordHook, recordEvents, recordHeld
     KeyWait(macroKey, "T1")                                                                   ; wait for the macro key to be released
     ReleaseAll()                                                                              ; let go of toggles and spam so they don't leak into the recording
+    Redraw()                                                                                  ; show them as off
     Beep("record")                                                                            ; triple-high beep to indicate recording started
     recordEvents := []                                                                        ; start with an empty recording
     recordHeld := Map()                                                                       ; no keys held yet
